@@ -24,6 +24,7 @@ export enum AppState {
   LOADING = 'LOADING',
   READY = 'READY',
   ERROR = 'ERROR',
+  CREATE = 'CREATE',
 }
 
 export interface FetchStats {

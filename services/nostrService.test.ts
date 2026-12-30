@@ -1,5 +1,21 @@
 import { describe, it, expect } from 'vitest';
-import { extractImagesFromContent } from './nostrService';
+import type { NostrEvent } from '../types';
+import { eventsToSlides, extractImagesFromContent } from './nostrService';
+
+const event = (
+  id: string,
+  pubkey: string,
+  created_at: number,
+  content: string
+): NostrEvent => ({
+  id,
+  pubkey,
+  created_at,
+  content,
+  kind: 1,
+  tags: [],
+  sig: '',
+});
 
 describe('nostrService', () => {
   describe('extractImagesFromContent', () => {
@@ -35,6 +51,36 @@ describe('nostrService', () => {
         'https://a.com/i.png https://b.com/i.JPG https://c.com/i.gif https://d.com/i.svg https://e.com/i.webp';
       const images = extractImagesFromContent(contentWithUrls);
       expect(images).toHaveLength(5);
+    });
+  });
+
+  describe('eventsToSlides', () => {
+    const root = event('root', 'me', 1, 'Intro https://a.example/1.png');
+
+    it("uses only the author's replies, oldest first", () => {
+      const slides = eventsToSlides(root, [
+        event('r3', 'me', 3, 'Third https://a.example/3.png'),
+        event('rx', 'someone', 2, 'Spam https://a.example/spam.png'),
+        event('r2', 'me', 2, 'Second https://a.example/2.png'),
+      ]);
+      expect(slides.map((slide) => [slide.imageUrl, slide.content])).toEqual([
+        ['https://a.example/1.png', 'Intro'],
+        ['https://a.example/2.png', 'Second'],
+        ['https://a.example/3.png', 'Third'],
+      ]);
+    });
+
+    it('shows the text of a post with several images once, without URLs', () => {
+      const slides = eventsToSlides(
+        event(
+          'root',
+          'me',
+          1,
+          'Deck https://a.example/1.png https://a.example/1.png?x=2'
+        ),
+        []
+      );
+      expect(slides.map((slide) => slide.content)).toEqual(['Deck', '']);
     });
   });
 });

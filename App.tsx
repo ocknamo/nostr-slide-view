@@ -1,10 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { InputForm } from './components/InputForm';
 import { SlideDeck } from './components/SlideDeck';
 import { fetchThreadSlides } from './services/nostrService';
 import { type SlideData, AppState, type Language } from './types';
 import { translations } from './translations';
 import { Icons } from './constants';
+
+// Loaded when it is opened: it brings the login, pdf.js and the uploader.
+const PdfCreator = lazy(() =>
+  import('./components/PdfCreator').then((module) => ({
+    default: module.PdfCreator,
+  }))
+);
 
 function App() {
   const [appState, setAppState] = useState<AppState>(AppState.IDLE);
@@ -105,6 +112,16 @@ function App() {
           nostrId={currentId}
           lang={lang}
         />
+      ) : appState === AppState.CREATE ? (
+        <Suspense
+          fallback={<div className="min-h-screen bg-nostr-dark" aria-busy />}
+        >
+          <PdfCreator
+            lang={lang}
+            onBack={() => setAppState(AppState.IDLE)}
+            onOpen={handleFetchThread}
+          />
+        </Suspense>
       ) : appState === AppState.LOADING && currentId ? (
         <div className="flex flex-col items-center justify-center w-full min-h-screen bg-nostr-dark text-white p-6 relative overflow-hidden">
           <div
@@ -139,6 +156,10 @@ function App() {
       ) : (
         <InputForm
           onSubmit={handleFetchThread}
+          onCreate={() => {
+            setError('');
+            setAppState(AppState.CREATE);
+          }}
           isLoading={appState === AppState.LOADING}
           error={error}
           lang={lang}

@@ -5,11 +5,11 @@ export const translations = {
     hero: {
       title: 'NostrSlide',
       subtitle: 'Nostrの投稿スレッドを\n美しいスライドショーへ。',
-      cta: 'スライドを作成する',
+      cta: '投稿IDから表示する',
       tagline: '自由な世界のためのオープンプロトコル',
     },
     modal: {
-      title: 'スライドを作成',
+      title: '投稿IDから表示する',
       label: '投稿のID (nevent1...) またはURL',
       placeholder: 'nevent1...',
       submit: 'スライドを表示する',
@@ -116,11 +116,11 @@ export const translations = {
     hero: {
       title: 'NostrSlide',
       subtitle: 'Turn Nostr threads into\nbeautiful slideshows.',
-      cta: 'Create Slides',
+      cta: 'Open from a Post ID',
       tagline: 'Open protocol for a free world.',
     },
     modal: {
-      title: 'Create Presentation',
+      title: 'Open from a Post ID',
       label: 'Event ID (nevent1...) or URL',
       placeholder: 'nevent1...',
       submit: 'Launch Slideshow',

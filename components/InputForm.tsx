@@ -136,7 +136,7 @@ export const InputForm: React.FC<InputFormProps> = ({
             onClick={onCreate}
             className="inline-flex items-center justify-center gap-2 px-8 py-4 text-base font-bold rounded-full text-white bg-white/10 border border-white/10 hover:bg-white/20 transition focus:ring-4 focus:ring-white/20"
           >
-            <Icons.FileCode />
+            <Icons.FileImage />
             {t.create.cta}
           </button>
         </div>

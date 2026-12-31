@@ -312,8 +312,14 @@ export const PdfCreator: React.FC<PdfCreatorProps> = ({
             <p className="font-medium" aria-live="polite">
               {statusText}
               {(phase === 'rendering' || phase === 'uploading') &&
-                progress.total > 0 &&
-                ` ${progress.done} / ${progress.total}`}
+                progress.total > 0 && (
+                  <>
+                    {' '}
+                    <span className="inline-block whitespace-nowrap">
+                      {progress.done} / {progress.total}
+                    </span>
+                  </>
+                )}
             </p>
             <div className="h-2 bg-white/10 rounded-full overflow-hidden">
               <div

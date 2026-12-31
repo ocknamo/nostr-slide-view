@@ -46,7 +46,7 @@ This project uses modern web standards and ES modules, designed to run without c
 
 1. Create a Thread on Nostr:
    - Use a client like Damus or Amethyst to make an initial post.
-   - Reply to that post with images and descriptions in order.
+   - Reply to that post with images and descriptions in order. Only replies by the author of the first post become slides.
 2. Get the ID:
    - Copy the "Event ID (nevent1...)" of the first post.
 3. Display the Slide:
@@ -57,6 +57,19 @@ This project uses modern web standards and ES modules, designed to run without c
    - f: Fullscreen
    - g: Grid view (All slides)
    - e: Export menu
+
+## Creating Slides from a PDF
+
+1. Press "Create from PDF" on the top page and choose a PDF (up to 100 pages). It is converted in the browser.
+2. Give it a title, agree that it will be public, and press "Log in and publish".
+3. Log in with a browser extension (NIP-07), Nosskey or a remote signer (NIP-46).
+4. Send the link that is shown. Anyone can open the slides with it.
+
+- The images and the post are public and cannot be removed completely.
+- You are asked for one signature per page, plus one for the post.
+- To change the upload server, open "Upload settings", then in eHagaki's settings (the gear at the bottom right) the media section.
+
+Login uses [keytten](https://www.npmjs.com/package/keytten), and uploads use the Web Component of [eHagaki](https://github.com/Lokuyow/ehagaki). Before `npm run dev` and `npm run build`, the eHagaki build of the commit named in `scripts/fetchEhagaki.mjs` is fetched into `public/ehagaki/` (this needs git). To update it, change that commit ID.
 
 ## Author
 

@@ -1,15 +1,6 @@
 import { SimplePool } from 'nostr-tools';
 import type { NostrEvent, SlideData } from '../types';
-
-// Default highly available relays
-const RELAYS = [
-  'wss://relay.damus.io',
-  'wss://relay.nostr.band',
-  'wss://nos.lol',
-  'wss://relay.snort.social',
-  'wss://relay.primal.net',
-  'wss://yabu.me/',
-];
+import { RELAYS } from './relays';
 
 // Regex to find image URLs
 const IMAGE_REGEX = /(https?:\/\/.*\.(?:png|jpg|jpeg|gif|webp|svg)(?:\?.*)?)/gi;
@@ -24,6 +15,51 @@ export const extractImagesFromContent = (content: string): string[] => {
     }
   });
   return matches ? Array.from(new Set(matches)) : []; // Remove duplicates
+};
+
+const removeUrls = (content: string, urls: string[]): string =>
+  // Longest first, so that no URL is cut by another that it starts with.
+  [...urls]
+    .sort((a, b) => b.length - a.length)
+    .reduce((text, url) => text.split(url).join(''), content)
+    .trim();
+
+/** One slide per image, from the thread's posts by the author of its root. */
+export const eventsToSlides = (
+  root: NostrEvent,
+  replies: NostrEvent[]
+): SlideData[] => {
+  const events = [
+    root,
+    ...replies.filter(
+      (reply) => reply.pubkey === root.pubkey && reply.id !== root.id
+    ),
+  ].sort((a, b) => a.created_at - b.created_at);
+
+  const slides: SlideData[] = [];
+  const seenImageUrls = new Set<string>();
+
+  for (const event of events) {
+    const images = extractImagesFromContent(event.content);
+    // A post with several images is a deck; its text is about the whole, so
+    // only the first slide gets it.
+    let caption = removeUrls(event.content, images);
+
+    for (const imageUrl of images) {
+      if (seenImageUrls.has(imageUrl)) continue;
+      seenImageUrls.add(imageUrl);
+      slides.push({
+        id: `${event.id}-${imageUrl}`,
+        imageUrl,
+        content: caption,
+        authorPubkey: event.pubkey,
+        createdAt: event.created_at,
+        eventId: event.id,
+      });
+      caption = '';
+    }
+  }
+  return slides;
 };
 
 export const fetchThreadSlides = async (
@@ -66,45 +102,16 @@ export const fetchThreadSlides = async (
       );
     }
 
-    const eventsToProcess: NostrEvent[] = [rootEvent];
-
-    // Step 2: Fetch replies.
+    // Step 2: Fetch the author's replies.
     // We want events that have an 'e' tag pointing to this rootId.
     const replies = await pool.querySync(RELAYS, {
       kinds: [1],
+      authors: [rootEvent.pubkey],
       '#e': [rootId],
     });
 
-    eventsToProcess.push(...replies);
-
-    // Filter: Sort by created_at to maintain thread order
-    eventsToProcess.sort((a, b) => a.created_at - b.created_at);
-
-    const slides: SlideData[] = [];
-    const seenImageUrls = new Set<string>();
-
-    eventsToProcess.forEach((event) => {
-      const images = extractImagesFromContent(event.content);
-
-      images.forEach((imgUrl) => {
-        if (!seenImageUrls.has(imgUrl)) {
-          seenImageUrls.add(imgUrl);
-
-          // Clean content: Remove the image URL from the text so it doesn't duplicate visually
-          const cleanContent = event.content.replace(imgUrl, '').trim();
-
-          slides.push({
-            id: `${event.id}-${imgUrl}`,
-            imageUrl: imgUrl,
-            content: cleanContent,
-            authorPubkey: event.pubkey,
-            createdAt: event.created_at,
-            eventId: event.id,
-          });
-        }
-      });
-      onProgress(slides.length);
-    });
+    const slides = eventsToSlides(rootEvent, replies);
+    onProgress(slides.length);
 
     pool.close(RELAYS);
     return slides;

@@ -6,6 +6,7 @@ import { translations } from '../translations';
 
 interface InputFormProps {
   onSubmit: (id: string) => void;
+  onCreate: () => void;
   isLoading: boolean;
   error?: string;
   lang: Language;
@@ -14,6 +15,7 @@ interface InputFormProps {
 
 export const InputForm: React.FC<InputFormProps> = ({
   onSubmit,
+  onCreate,
   isLoading,
   error,
   lang,
@@ -118,16 +120,26 @@ export const InputForm: React.FC<InputFormProps> = ({
           </div>
         </header>
 
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="group relative inline-flex items-center justify-center px-10 py-6 text-xl font-bold rounded-full text-white bg-gradient-to-r from-nostr-primary to-fuchsia-600 shadow-2xl shadow-nostr-primary/40 transition-all duration-300 hover:scale-105 active:scale-95 hover:shadow-nostr-primary/60 focus:ring-4 focus:ring-white/20"
-          aria-haspopup="dialog"
-        >
-          <span className="mr-3 scale-110">
-            <Icons.Play />
-          </span>
-          {t.hero.cta}
-        </button>
+        <div className="flex flex-col items-center gap-5">
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="group relative inline-flex items-center justify-center px-10 py-6 text-xl font-bold rounded-full text-white bg-gradient-to-r from-nostr-primary to-fuchsia-600 shadow-2xl shadow-nostr-primary/40 transition-all duration-300 hover:scale-105 active:scale-95 hover:shadow-nostr-primary/60 focus:ring-4 focus:ring-white/20"
+            aria-haspopup="dialog"
+          >
+            <span className="mr-3 scale-110">
+              <Icons.Play />
+            </span>
+            {t.hero.cta}
+          </button>
+
+          <button
+            onClick={onCreate}
+            className="inline-flex items-center justify-center gap-2 px-8 py-4 text-base font-bold rounded-full text-white bg-white/10 border border-white/10 hover:bg-white/20 transition focus:ring-4 focus:ring-white/20"
+          >
+            <Icons.FileImage />
+            {t.create.cta}
+          </button>
+        </div>
 
         <footer className="pt-12">
           <p className="text-gray-600 text-xs italic opacity-60">
